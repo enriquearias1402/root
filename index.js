@@ -80,7 +80,7 @@ bot.action("invite", async (ctx) => {
       disable_web_page_preview: true,
       ...Markup.inlineKeyboard([
         [Markup.button.url("🚀 Abrir registro en navegador", BITUNIX_INVITE_URL)],
-        [Markup.button.url("🔗 Compartir enlace con amigos", `https://t.me{encodeURIComponent(BITUNIX_INVITE_URL)}`)],
+        [Markup.button.url("🔗 Compartir enlace con amigos", shareLink)],
         [Markup.button.callback("⬅️ Volver al menú", "menu")],
       ]),
     }

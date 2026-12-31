@@ -202,3 +202,6 @@ process.once("SIGTERM", () => shutdown("SIGTERM"));
 
 bot.launch();
 console.log("✅ Galaxy S Ultra Bitunix Bot activo 24/7.");
+const http = require("node:http");
+const PORT = process.env.PORT || 3000;
+http.createServer((req, res) => { res.writeHead(200); res.end("Bot activo"); }).listen(PORT);

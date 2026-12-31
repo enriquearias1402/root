@@ -9,6 +9,17 @@ const BITUNIX_INVITE_URL =
   "https://bitunix.top";
 const BITUNIX_COPY_URL =
   process.env.BITUNIX_COPY_URL || "https://bitunix.com";
+const ALERTS_FILE =const fs = require("node:fs");
+const path = require("node:path");
+const { Telegraf, Markup } = require("telegraf");
+
+const BOT_TOKEN = process.env.BOT_TOKEN;
+const ADMIN_ID = process.env.ADMIN_ID;
+const BITUNIX_INVITE_URL =
+  process.env.BITUNIX_INVITE_URL ||
+  "https://bitunix.top";
+const BITUNIX_COPY_URL =
+  process.env.BITUNIX_COPY_URL || "https://bitunix.com";
 const ALERTS_FILE =
   process.env.ALERTS_FILE || path.join(__dirname, "data", "alerts.json");
 
@@ -48,10 +59,10 @@ function mainMenu() {
       Markup.button.callback("🎁 Invitado", "invite"),
     ],
     [
-      Markup.button.webApp("📈 Copia trading", BITUNIX_COPY_URL),
+      Markup.button.url("📈 Copia trading", BITUNIX_COPY_URL),
       Markup.button.callback("🔔 Alerta", "alert"),
     ],
-    [Markup.button.webApp("🌐 Abrir Bitunix", BITUNIX_INVITE_URL)],
+    [Markup.button.url("🌐 Abrir Bitunix (Navegador)", BITUNIX_INVITE_URL)],
   ]);
 }
 
@@ -65,14 +76,8 @@ async function showMainMenu(ctx) {
   );
 }
 
-bot.start(async (ctx) => {
-  await showMainMenu(ctx);
-});
-
-bot.help(async (ctx) => {
-  await showMainMenu(ctx);
-});
-
+bot.start(showMainMenu);
+bot.help(showMainMenu);
 bot.command("menu", showMainMenu);
 
 bot.action("info", async (ctx) => {
@@ -90,12 +95,18 @@ bot.action("invite", async (ctx) => {
   await ctx.answerCbQuery();
   await ctx.reply(
     "🎁 *Regístrate en Bitunix con mi enlace oficial de invitado:*\n\n" +
-      `👉 ${BITUNIX_INVITE_URL}`,
+      `${BITUNIX_INVITE_URL}`,
     {
       parse_mode: "Markdown",
+      disable_web_page_preview: true,
       ...Markup.inlineKeyboard([
-        [Markup.button.webApp("🚀 Registrarse en Bitunix", BITUNIX_INVITE_URL)],
-        [Markup.button.url("🔗 Compartir enlace de invitado", `https://t.me{encodeURIComponent(BITUNIX_INVITE_URL)}`)],
+        [Markup.button.url("🚀 Abrir registro en navegador", BITUNIX_INVITE_URL)],
+        [
+          Markup.button.url(
+            "🔗 Compartir enlace con amigos",
+            `https://t.me{encodeURIComponent(BITUNIX_INVITE_URL)}`
+          ),
+        ],
         [Markup.button.callback("⬅️ Volver al menú", "menu")],
       ]),
     }
@@ -178,9 +189,11 @@ bot.command("sendalert", async (ctx) => {
   let sent = 0;
   for (const chatId of subscribers) {
     try {
-      await bot.telegram.sendMessage(chatId, `🔔 *Alerta Galaxy S Ultra:*\n\n${text}`, {
-        parse_mode: "Markdown",
-      });
+      await bot.telegram.sendMessage(
+        chatId,
+        `🔔 *Alerta Galaxy S Ultra:*\n\n${text}`,
+        { parse_mode: "Markdown" }
+      );
       sent += 1;
     } catch (error) {
       console.error(`Error enviando alerta a ${chatId}:`, error.message);
@@ -193,15 +206,17 @@ bot.catch((error) => {
   console.error("Bot error:", error);
 });
 
-async function shutdown(signal) {
-  bot.stop(signal);
-}
+const http = require("node:http");
+const PORT = process.env.PORT || 3000;
+http
+  .createServer((req, res) => {
+    res.writeHead(200);
+    res.end("Bot activo");
+  })
+  .listen(PORT);
 
-process.once("SIGINT", () => shutdown("SIGINT"));
-process.once("SIGTERM", () => shutdown("SIGTERM"));
+process.once("SIGINT", () => bot.stop("SIGINT"));
+process.once("SIGTERM", () => bot.stop("SIGTERM"));
 
 bot.launch();
 console.log("✅ Galaxy S Ultra Bitunix Bot activo 24/7.");
-const http = require("node:http");
-const PORT = process.env.PORT || 3000;
-http.createServer((req, res) => { res.writeHead(200); res.end("Bot activo"); }).listen(PORT);

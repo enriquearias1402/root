@@ -5,11 +5,7 @@ const { Telegraf, Markup } = require("telegraf");
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const ADMIN_ID = process.env.ADMIN_ID;
 const BITUNIX_INVITE_URL =
-  process.env.BITUNIX_INVITE_URL ||
-  "https://bitunix.top";
-const BITUNIX_COPY_URL =
-  process.env.BITUNIX_COPY_URL || "https://bitunix.com";
-const ALERTS_FILE =const fs = require("node:fs");
+  process.env.BITUNIX_INVITE_URL ||const fs = require("node:fs");
 const path = require("node:path");
 const { Telegraf, Markup } = require("telegraf");
 

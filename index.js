@@ -1,23 +1,13 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const http = require("node:http");
 const { Telegraf, Markup } = require("telegraf");
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const ADMIN_ID = process.env.ADMIN_ID;
-const BITUNIX_INVITE_URL =
-  process.env.BITUNIX_INVITE_URL ||const fs = require("node:fs");
-const path = require("node:path");
-const { Telegraf, Markup } = require("telegraf");
-
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const ADMIN_ID = process.env.ADMIN_ID;
-const BITUNIX_INVITE_URL =
-  process.env.BITUNIX_INVITE_URL ||
-  "https://bitunix.top";
-const BITUNIX_COPY_URL =
-  process.env.BITUNIX_COPY_URL || "https://bitunix.com";
-const ALERTS_FILE =
-  process.env.ALERTS_FILE || path.join(__dirname, "data", "alerts.json");
+const BITUNIX_INVITE_URL = process.env.BITUNIX_INVITE_URL || "https://bitunix.top";
+const BITUNIX_COPY_URL = process.env.BITUNIX_COPY_URL || "https://bitunix.com";
+const ALERTS_FILE = process.env.ALERTS_FILE || path.join(__dirname, "data", "alerts.json");
 
 if (!BOT_TOKEN) {
   console.error("Missing BOT_TOKEN environment variable.");
@@ -42,10 +32,7 @@ function readSubscribers() {
 
 function saveSubscribers(subscribers) {
   ensureDataDirectory();
-  fs.writeFileSync(
-    ALERTS_FILE,
-    JSON.stringify([...subscribers].sort((a, b) => a - b), null, 2)
-  );
+  fs.writeFileSync(ALERTS_FILE, JSON.stringify([...subscribers].sort((a, b) => a - b), null, 2));
 }
 
 function mainMenu() {
@@ -63,13 +50,10 @@ function mainMenu() {
 }
 
 async function showMainMenu(ctx) {
-  await ctx.reply(
-    "⚡ *Galaxy S Ultra — Bitunix Oficial*\n\nSelecciona una opción en el menú:",
-    {
-      parse_mode: "Markdown",
-      ...mainMenu(),
-    }
-  );
+  await ctx.reply("⚡ *Galaxy S Ultra — Bitunix Oficial*\n\nSelecciona una opción en el menú:", {
+    parse_mode: "Markdown",
+    ...mainMenu(),
+  });
 }
 
 bot.start(showMainMenu);
@@ -90,19 +74,13 @@ bot.action("info", async (ctx) => {
 bot.action("invite", async (ctx) => {
   await ctx.answerCbQuery();
   await ctx.reply(
-    "🎁 *Regístrate en Bitunix con mi enlace oficial de invitado:*\n\n" +
-      `${BITUNIX_INVITE_URL}`,
+    "🎁 *Regístrate en Bitunix con mi enlace oficial de invitado:*\n\n" + `${BITUNIX_INVITE_URL}`,
     {
       parse_mode: "Markdown",
       disable_web_page_preview: true,
       ...Markup.inlineKeyboard([
         [Markup.button.url("🚀 Abrir registro en navegador", BITUNIX_INVITE_URL)],
-        [
-          Markup.button.url(
-            "🔗 Compartir enlace con amigos",
-            `https://t.me{encodeURIComponent(BITUNIX_INVITE_URL)}`
-          ),
-        ],
+        [Markup.button.url("🔗 Compartir enlace con amigos", `https://t.me{encodeURIComponent(BITUNIX_INVITE_URL)}`)],
         [Markup.button.callback("⬅️ Volver al menú", "menu")],
       ]),
     }
@@ -119,23 +97,13 @@ bot.action("alert", async (ctx) => {
   const chatId = ctx.callbackQuery.message.chat.id;
   const subscribers = readSubscribers();
   const enabled = subscribers.has(chatId);
-
-  await ctx.reply(
-    enabled
-      ? "🔔 Tus alertas están *ACTIVADAS*."
-      : "🔕 Tus alertas están *DESACTIVADAS*.",
-    {
-      parse_mode: "Markdown",
-      ...Markup.inlineKeyboard([
-        [
-          enabled
-            ? Markup.button.callback("🔕 Desactivar alertas", "alert_off")
-            : Markup.button.callback("🔔 Activar alertas", "alert_on"),
-        ],
-        [Markup.button.callback("⬅️ Volver al menú", "menu")],
-      ]),
-    }
-  );
+  await ctx.reply(enabled ? "🔔 Tus alertas están *ACTIVADAS*." : "🔕 Tus alertas están *DESACTIVADAS*.", {
+    parse_mode: "Markdown",
+    ...Markup.inlineKeyboard([
+      [enabled ? Markup.button.callback("🔕 Desactivar alertas", "alert_off") : Markup.button.callback("🔔 Activar alertas", "alert_on")],
+      [Markup.button.callback("⬅️ Volver al menú", "menu")],
+    ]),
+  });
 });
 
 bot.action("alert_on", async (ctx) => {
@@ -174,22 +142,16 @@ bot.command("sendalert", async (ctx) => {
     await ctx.reply("No tienes permiso para enviar alertas.");
     return;
   }
-
   const text = ctx.message.text.replace(/^\/sendalert(?:@\S+)?\s*/, "").trim();
   if (!text) {
     await ctx.reply("Uso: /sendalert tu mensaje");
     return;
   }
-
   const subscribers = readSubscribers();
   let sent = 0;
   for (const chatId of subscribers) {
     try {
-      await bot.telegram.sendMessage(
-        chatId,
-        `🔔 *Alerta Galaxy S Ultra:*\n\n${text}`,
-        { parse_mode: "Markdown" }
-      );
+      await bot.telegram.sendMessage(chatId, `🔔 *Alerta Galaxy S Ultra:*\n\n${text}`, { parse_mode: "Markdown" });
       sent += 1;
     } catch (error) {
       console.error(`Error enviando alerta a ${chatId}:`, error.message);
@@ -198,18 +160,13 @@ bot.command("sendalert", async (ctx) => {
   await ctx.reply(`✅ Alerta enviada a ${sent} suscriptor(es).`);
 });
 
-bot.catch((error) => {
-  console.error("Bot error:", error);
-});
+bot.catch((error) => console.error("Bot error:", error));
 
-const http = require("node:http");
 const PORT = process.env.PORT || 3000;
-http
-  .createServer((req, res) => {
-    res.writeHead(200);
-    res.end("Bot activo");
-  })
-  .listen(PORT);
+http.createServer((req, res) => {
+  res.writeHead(200);
+  res.end("Bot activo");
+}).listen(PORT);
 
 process.once("SIGINT", () => bot.stop("SIGINT"));
 process.once("SIGTERM", () => bot.stop("SIGTERM"));
